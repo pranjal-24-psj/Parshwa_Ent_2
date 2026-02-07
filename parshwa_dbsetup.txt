@@ -1,0 +1,160 @@
+cpses_he3tzld0nb
+parshwa@2026
+
+
+
+Phase 3: Connecting the Database
+In the project folder, find the file named env. Rename it to .env.
+
+Open it and uncomment/edit these lines:
+
+CI_ENVIRONMENT = development
+
+database.default.hostname = localhost
+database.default.database = parshwaent_db
+database.default.username = admin_parshwaent
+database.default.password = parshwa@2026
+database.default.DBDriver = MySQLi
+
+
+Phase 4: Converting Your Store Page (MVC Style)
+Here is how we convert the store.php you wrote earlier into CodeIgniter format.
+
+1. The Model (Database Logic)
+Create file: app/Models/ProductModel.php This file manages the "products" table automatically.
+
+<?php namespace App\Models;
+use CodeIgniter\Model;
+
+class ProductModel extends Model {
+    protected $table = 'products';
+    protected $primaryKey = 'id';
+    protected $allowedFields = ['name', 'category_id', 'brand_id', 'price', 'description', 'image'];
+    
+    public function getProducts($category = null) {
+        if ($category === null) {
+            return $this->findAll();
+        }
+        // Join logic would go here, simplified for now
+        return $this->where('category_id', $category)->findAll();
+    }
+}
+
+
+2. The Controller (The Traffic Cop)
+Create file: app/Controllers/Store.php This accepts the user's request and asks the Model for data.
+
+<?php namespace App\Controllers;
+use App\Models\ProductModel;
+
+class Store extends BaseController {
+    
+    public function index() {
+        $model = new ProductModel();
+        
+        // Get category from URL (e.g. ?cat=inverter)
+        $category = $this->request->getVar('cat');
+        
+        $data['products'] = $model->getProducts($category);
+        $data['title'] = "Parshwa Enterprises Store";
+        
+        // Load the Views (HTML)
+        echo view('templates/header', $data);
+        echo view('store_view', $data);
+        echo view('templates/footer');
+    }
+}
+
+
+
+3. The View (The HTML)
+Create file: app/Views/store_view.php Paste your HTML body here. Replace PHP loops with CI4 syntax.
+
+<div id="store" class="col-md-9">
+    <div class="row">
+        <?php if (!empty($products) && is_array($products)) : ?>
+            <?php foreach ($products as $product): ?>
+                <div class="col-md-4">
+                    <div class="product">
+                        <div class="product-img">
+                            <img src="<?= base_url('img/' . $product['image']); ?>" alt="">
+                        </div>
+                        <div class="product-body">
+                            <h3><?= esc($product['name']); ?></h3>
+                            <h4>₹<?= $product['price']; ?></h4>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        <?php else : ?>
+            <h3>No Products Found</h3>
+        <?php endif; ?>
+    </div>
+</div>
+
+
+
+What is the Next Step?
+You are at a crossroads:
+
+Stick to Raw PHP (The Roadmap I gave you 3 messages ago): If you want to finish this client's site by Friday. It is faster, but messier.
+
+Commit to CodeIgniter: If you are willing to spend the next 3-4 days just learning the structure before finishing the site.
+
+My Advice: If this is your first real client project and you are alone, finish it in Raw PHP first (Option 1). Get paid. Get the site live. Then, clone the code and rewrite it in CodeIgniter as a "Version 2.0" practice project. This lowers your risk of missing the deadline.
+
+
+
+Step 3: The Environment Configuration (.env)
+This is where we store "Secrets" like database passwords. CI4 ignores the file named env by default until you rename it.
+
+Go to htdocs/parshwa/.
+
+Find the file named env. Rename it to .env (yes, dot-env).
+
+Open it with Notepad/VS Code and change these lines (remove the # to uncomment):
+
+
+# --------------------------------------------------------------------
+# ENVIRONMENT
+# --------------------------------------------------------------------
+CI_ENVIRONMENT = development  <-- Change 'production' to 'development'
+
+# --------------------------------------------------------------------
+# APP
+# --------------------------------------------------------------------
+app.baseURL = 'http://localhost/parshwa/public/' <-- Set your URL
+
+# --------------------------------------------------------------------
+# DATABASE
+# --------------------------------------------------------------------
+database.default.hostname = localhost
+database.default.database = parshwaent_db  <-- Your DB Name
+database.default.username = admin_parshwaent <-- Your DB User
+database.default.password = parshwa@2026   <-- Your DB Pass
+database.default.DBDriver = MySQLi
+
+
+
+
+
+Yes, GoDaddy supports CodeIgniter 4, but there is one important catch you need to know before we continue.
+
+The "Public Folder" Trick
+CodeIgniter 4 is designed so that the public folder is the entry point.
+
+Local (XAMPP): You have a folder named public.
+
+GoDaddy (Shared Hosting): Their system forces you to use a folder named public_html.
+
+Does this stop us? No. When we are ready to go live (Phase 5), I will show you a simple trick: we will move the contents of your public folder into GoDaddy's public_html and change one line of code to tell it where the rest of the app is hiding.
+
+What you need to check on GoDaddy later:
+PHP Version: CI4 requires PHP 7.4 or higher (GoDaddy defaults to this now, but we can change it in cPanel if needed).
+
+Extensions: GoDaddy usually has intl enabled by default.
+
+Verdict: You are safe. We can continue building locally on XAMPP.
+
+
+
